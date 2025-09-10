@@ -18,24 +18,38 @@ warnings.filterwarnings('ignore', category=FutureWarning)
 @st.cache_data
 def load_and_prep_data():
     """
-    Loads the dataset using memory-efficient types and prepares it for clustering.
+    Loads the dataset, cleans it, and prepares it for clustering using a more robust method.
     """
-    # Use more memory-efficient data types to reduce memory usage
-    dtype_mapping = {
-        'District': 'int8', 'Community Area': 'int8',
-        'Year': 'int16', 'Month': 'int8',
-        'Day': 'int8', 'Hour': 'int8'
-    }
     try:
-        df = pd.read_csv('chicago_crime_clean.csv', dtype=dtype_mapping)
-        df['Date'] = pd.to_datetime(df['Date']) # Convert date after loading
+        # Step 1: Load the data without forcing data types initially
+        df = pd.read_csv('chicago_crime_clean.csv')
     except FileNotFoundError:
         st.error("Error: 'chicago_crime_clean.csv' not found. Please place it in the same folder as this script.")
         st.stop()
-        
+
+    # Step 2: Clean and convert columns one by one
+    # This is a safer way to handle potential dirty data
+    cols_to_convert = {
+        'District': 'float64', 'Community Area': 'float64',
+        'Year': 'int16', 'Month': 'int8',
+        'Day': 'int8', 'Hour': 'int8'
+    }
+    
+    for col, new_type in cols_to_convert.items():
+        # Convert to numeric, turning any errors into NaN (Not a Number)
+        df[col] = pd.to_numeric(df[col], errors='coerce')
+        # Fill any resulting NaN values with 0
+        df[col] = df[col].fillna(0)
+        # Now, safely convert to the memory-efficient integer type
+        df[col] = df[col].astype(new_type.replace('float64', 'int8')) # Use int8 for District/Community Area
+
+    df['Date'] = pd.to_datetime(df['Date']) # Convert date column
+    
+    # The rest of the function is the same
     scaler = StandardScaler().fit(df[['Longitude', 'Latitude']])
     df_spatial_scaled = scaler.transform(df[['Longitude', 'Latitude']])
     return df, df_spatial_scaled, scaler
+
 
 @st.cache_resource
 def run_dbscan(_df_spatial_scaled):
