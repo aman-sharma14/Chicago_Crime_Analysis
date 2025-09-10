@@ -19,7 +19,7 @@ def load_and_prep_data():
 @st.cache_resource
 def run_models(_df_spatial_scaled):
     db_model = DBSCAN(eps=0.015, min_samples=4).fit(_df_spatial_scaled)
-    hdb_model = hdbscan.HDBSCAN(min_cluster_size=100).fit(_df_spatial_scaled)
+    hdb_model = hdbscan.HDBSCAN(min_cluster_size=100, prediction_data=True).fit(_df_spatial_scaled)
     return db_model, hdb_model
 
 # Load data and run models

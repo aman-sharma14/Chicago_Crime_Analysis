@@ -23,19 +23,9 @@ with st.expander("Methodology: How Parameters Were Chosen"):
     # You can show the test results table here if you like
 
 st.subheader("HDBSCAN Hotspot Map")
-fig, ax = plt.subplots(figsize=(10, 10))
-sns.scatterplot(
-    data=df_clean[df_clean['HDBSCAN_Cluster'] != -1],
-    x='Longitude', y='Latitude', hue='HDBSCAN_Cluster',
-    palette='viridis', s=5, legend=None, ax=ax
-)
-st.pyplot(fig)
+st.image('hdbscan_map.png', caption='HDBSCAN Hotspot Map')
 
-st.subheader("HDBSCAN Cluster Stability")
-st.write("This condensed tree plot shows the stability of the found clusters. Longer lines indicate more stable and persistent hotspots.")
-fig_tree, ax_tree = plt.subplots(figsize=(12, 8))
-hdb_model.condensed_tree_.plot(select_clusters=True, selection_palette=sns.color_palette(), ax=ax_tree)
-st.pyplot(fig_tree)
+
 
 st.header("Model Evaluation Metrics")
 st.write("HDBSCAN achieved significantly better scores by filtering out background noise and isolating only the most well-defined core hotspots.")
